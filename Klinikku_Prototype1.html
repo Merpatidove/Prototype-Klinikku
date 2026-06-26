@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Klinikku - Booking &amp; Management</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Sora:wght@700&amp;family=IBM+Plex+Mono:wght@600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1F6F5C",
+                        "primary-container": "#E7F1EE",
+                        "on-primary": "#FFFFFF",
+                        "secondary": "#0B61A1",
+                        "surface": "#FFFFFF",
+                        "surface-container": "#ECEFEB",
+                        "surface-dim": "#D8DBD8",
+                        "background": "#F7FAF7",
+                        "paper": "#F5F8F7",
+                        "line": "#D9E5E1",
+                        "ink": "#1A1A1A",
+                        "ink-soft": "#52605C",
+                        "error": "#BA1A1A"
+                    },
+                    fontFamily: {
+                        "h1": ["Sora", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["IBM Plex Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem"
+                    },
+                    spacing: {
+                        "tap-target-min": "48px",
+                        "container-max": "980px"
+                    }
+                }
+            }
+        };
+    </script>
+<style>
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* High Contrast Support */
+        .high-contrast, .high-contrast * {
+            background-color: #000 !important;
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+        .high-contrast button, .high-contrast a, .high-contrast input, .high-contrast textarea {
+            border: 1px solid #fff !important;
+        }
+        .high-contrast .bg-white {
+            background-color: #fff !important;
+            color: #000 !important;
+        }
+        .high-contrast .bg-black\\/40 {
+            background-color: rgba(0, 0, 0, 0.75) !important;
+        }
+
+        /* Large Text Support */
+        .large-text { font-size: 1.2em; }
+        .large-text h1 { font-size: 1.5em; }
+
+        /* Ticket Design */
+        .ticket-cutout {
+            position: relative;
+            background: white;
+            border: 1px solid #D9E5E1;
+        }
+        .ticket-divider {
+            border-top: 2px dashed #D9E5E1;
+            position: relative;
+            margin: 1rem 0;
+        }
+        .ticket-divider::before, .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            width: 20px;
+            height: 20px;
+            background: #F7FAF7;
+            border: 1px solid #D9E5E1;
+            border-radius: 50%;
+        }
+        .ticket-divider::before { left: -11px; }
+        .ticket-divider::after { right: -11px; }
+
+        [x-cloak] { display: none !important; }
+    </style>
+<script defer="" src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'large-text': accessibility.largeText, 'high-contrast': accessibility.highContrast }" class="bg-background text-ink font-body min-h-screen pb-24 max-w-container-max mx-auto shadow-sm md:shadow-md transition-all duration-200" x-data="app()">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky border-b border-line bg-surface z-50 flex items-center justify-between px-4 py-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center shrink-0">
+<span class="text-on-primary font-h1 text-xl leading-none">K</span>
+</div>
+<h1 class="font-h1 text-xl text-primary tracking-tight">KLINIKKU</h1>
+</div>
+<button @click="ui.showAccessibility = !ui.showAccessibility" aria-label="Pengaturan Aksesibilitas" class="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-ink">
+<span class="font-h1 text-lg">A+</span>
+</button>
+</header>
+<!-- Accessibility Overlay -->
+<div class="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 px-4 pb-24" x-cloak="" x-show="ui.showAccessibility">
+<div @click.away="ui.showAccessibility = false" class="bg-surface w-full max-w-md rounded-2xl p-6 shadow-xl animate-in slide-in-from-bottom">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-h1 text-lg">Pengaturan Aksesibilitas</h3>
+<button @click="ui.showAccessibility = false"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<span class="font-body-bold">Teks Besar</span>
+<button :class="accessibility.largeText ? 'bg-primary' : 'bg-surface-dim'" @click="accessibility.largeText = !accessibility.largeText" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors">
+<span :class="accessibility.largeText ? 'translate-x-6' : 'translate-x-1'" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"></span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-bold">Kontras Tinggi</span>
+<button :class="accessibility.highContrast ? 'bg-primary' : 'bg-surface-dim'" @click="accessibility.highContrast = !accessibility.highContrast" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors">
+<span :class="accessibility.highContrast ? 'translate-x-6' : 'translate-x-1'" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content -->
+<main class="min-h-screen">
+<!-- VIEW: HOME (Doctor Search) -->
+<div class="p-4 flex flex-col gap-6" x-show="currentView === 'home'">
+<!-- Search -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft">search</span>
+<input class="w-full pl-12 pr-4 h-tap-target-min rounded-lg border border-line bg-surface focus:ring-2 focus:ring-primary outline-none" placeholder="Cari nama dokter atau layanan..." type="text" x-model="searchQuery"/>
+</div>
+<!-- Filters -->
+<div class="flex overflow-x-auto gap-3 pb-2 hide-scrollbar -mx-4 px-4">
+<template x-for="cat in categories">
+<button :class="selectedCategory === cat ? 'bg-primary text-on-primary' : 'bg-surface border border-line'" @click="selectedCategory = cat" class="shrink-0 h-tap-target-min px-6 rounded-full font-semibold transition-all whitespace-nowrap" x-text="cat"></button>
+</template>
+</div>
+<!-- List -->
+<div class="flex flex-col gap-4">
+<template :key="doctor.id" x-for="doctor in filteredDoctors">
+<button @click="openDoctorDetail(doctor)" class="w-full text-left bg-surface rounded-xl p-4 flex items-center gap-4 border border-line border-l-4 border-l-primary hover:bg-surface-container transition-colors shadow-sm">
+<div class="w-14 h-14 rounded-full bg-primary-container text-primary font-h1 text-lg flex items-center justify-center shrink-0" x-text="doctor.initials"></div>
+<div class="flex-1 min-w-0">
+<h2 class="font-semibold text-ink truncate" x-text="doctor.name"></h2>
+<p class="text-sm text-primary" x-text="doctor.specialty"></p>
+<div class="flex items-center gap-3 mt-2 text-ink-soft text-xs">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">location_on</span> <span x-text="doctor.location"></span></span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> <span x-text="doctor.duration"></span></span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-soft">chevron_right</span>
+</button>
+</template>
+</div>
+</div>
+<!-- VIEW: DOCTOR DETAIL (Booking) -->
+<div class="pb-24" x-cloak="" x-show="currentView === 'detail'">
+<button @click="currentView = 'home'" class="p-4 flex items-center gap-2 text-primary font-semibold">
+<span class="material-symbols-outlined">arrow_back</span> Kembali
+            </button>
+<div class="px-4" x-if="activeDoctor">
+<div class="bg-surface rounded-2xl p-6 border border-line mb-6 flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-primary-container text-primary font-h1 text-2xl flex items-center justify-center mb-4" x-text="activeDoctor?.initials"></div>
+<h2 class="font-h1 text-xl" x-text="activeDoctor?.name"></h2>
+<p class="text-primary mb-4" x-text="activeDoctor?.specialty"></p>
+<div class="flex gap-4 text-sm text-ink-soft">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">stars</span> 4.8 (120+)</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">work_history</span> 8 thn</span>
+</div>
+</div>
+<div class="mb-6">
+<h3 class="font-h1 text-base mb-4">Pilih Tanggal</h3>
+<div class="flex gap-3 overflow-x-auto hide-scrollbar">
+<template x-for="day in bookingDays">
+<button :class="bookingDate === day.date ? 'bg-primary text-on-primary border-primary' : 'bg-surface border-line'" @click="bookingDate = day.date" class="flex flex-col items-center justify-center min-w-[70px] h-20 rounded-xl border-2 transition-all shrink-0">
+<span class="text-xs" x-text="day.name"></span>
+<span class="text-lg font-bold" x-text="day.dayNum"></span>
+</button>
+</template>
+</div>
+</div>
+<div class="mb-6">
+<h3 class="font-h1 text-base mb-4">Pilih Jam</h3>
+<div class="grid grid-cols-3 gap-3">
+<template x-for="slot in timeSlots">
+<button :class="bookingTime === slot ? 'bg-primary text-on-primary border-primary' : 'bg-surface border-line'" @click="bookingTime = slot" class="h-tap-target-min rounded-lg border-2 font-semibold flex items-center justify-center transition-all" x-text="slot"></button>
+</template>
+</div>
+</div>
+<div class="mb-20">
+<h3 class="font-h1 text-base mb-4">Keluhan (Opsional)</h3>
+<textarea class="w-full p-4 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary outline-none h-32 resize-none" placeholder="Tuliskan keluhan singkat Anda..." x-model="complaint"></textarea>
+</div>
+</div>
+<!-- Fixed Action Button for Booking -->
+<div class="fixed bottom-20 left-0 right-0 p-4 bg-background/80 backdrop-blur-sm z-40 max-w-container-max mx-auto">
+<button :disabled="!bookingDate || !bookingTime" @click="confirmBooking()" class="w-full bg-primary text-on-primary h-14 rounded-xl font-bold disabled:opacity-50 shadow-lg">
+                    Konfirmasi Booking
+                </button>
+</div>
+</div>
+<!-- VIEW: HISTORY -->
+<div class="p-4 space-y-6" x-cloak="" x-show="currentView === 'history'">
+<h2 class="font-h1 text-2xl">Riwayat Kunjungan</h2>
+<template x-if="bookings.length === 0">
+<div class="flex flex-col items-center justify-center py-20 text-ink-soft opacity-50">
+<span class="material-symbols-outlined text-6xl mb-4">event_busy</span>
+<p>Belum ada riwayat booking.</p>
+</div>
+</template>
+<div class="space-y-6">
+<template :key="book.id" x-for="book in sortedBookings">
+<div class="ticket-cutout rounded-xl overflow-hidden shadow-sm">
+<div class="p-5 flex justify-between items-start">
+<div>
+<p class="text-xs font-bold text-primary mb-1 uppercase tracking-wider">Tiket Antrian</p>
+<h3 class="font-h1 text-lg" x-text="book.doctorName"></h3>
+<p class="text-ink-soft text-sm" x-text="book.specialty"></p>
+</div>
+<div class="text-right">
+<span :class="{
+                                        'bg-yellow-100 text-yellow-800': book.status === 'Menunggu',
+                                        'bg-green-100 text-green-800': book.status === 'Selesai',
+                                        'bg-red-100 text-red-800': book.status === 'Dibatalkan'
+                                    }" class="text-[10px] px-2 py-1 rounded-full font-bold uppercase" x-text="book.status"></span>
+</div>
+</div>
+<div class="ticket-divider"></div>
+<div class="px-5 pb-5 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-xs text-ink-soft">Nomor Antrian</span>
+<span class="font-mono text-3xl text-primary" x-text="book.queueNum"></span>
+</div>
+<div class="text-right">
+<span class="text-xs text-ink-soft block" x-text="book.date"></span>
+<span class="font-bold text-lg" x-text="book.time"></span>
+</div>
+</div>
+</div>
+</template>
+</div>
+</div>
+<!-- VIEW: ADMIN -->
+<div class="p-4 space-y-6" x-cloak="" x-show="currentView === 'admin'">
+<h2 class="font-h1 text-2xl">Admin Dashboard</h2>
+<!-- Stats -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface p-4 rounded-xl border border-line">
+<span class="text-xs text-ink-soft block mb-1">Total Booking</span>
+<span class="text-2xl font-bold" x-text="bookings.length"></span>
+</div>
+<div class="bg-primary text-on-primary p-4 rounded-xl">
+<span class="text-xs opacity-80 block mb-1">Aktif</span>
+<span class="text-2xl font-bold" x-text="bookings.filter(b =&gt; b.status === 'Menunggu').length"></span>
+</div>
+</div>
+<div class="space-y-4">
+<h3 class="font-h1 text-base">Daftar Antrian Hari Ini</h3>
+<div class="flex flex-col gap-3">
+<template :key="book.id" x-for="book in bookings">
+<div class="bg-surface p-4 rounded-xl border border-line flex flex-col gap-3">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-bold" x-text="book.patientName || 'Pasien Anonim'"></h4>
+<p class="text-xs text-ink-soft">Antrian <span x-text="book.queueNum"></span> • <span x-text="book.doctorName"></span></p>
+</div>
+<span class="text-xs font-mono bg-surface-container px-2 py-1 rounded" x-text="book.time"></span>
+</div>
+<template x-if="book.status === 'Menunggu'">
+<div class="flex gap-2">
+<button @click="updateStatus(book.id, 'Selesai')" class="flex-1 bg-primary text-on-primary text-xs font-bold py-2 rounded-lg">Selesai</button>
+<button @click="updateStatus(book.id, 'Dibatalkan')" class="flex-1 border border-error text-error text-xs font-bold py-2 rounded-lg">Batal</button>
+</div>
+</template>
+</div>
+</template>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-container-max mx-auto w-full z-50 bg-surface border-t border-line flex justify-around items-center h-[72px] pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+<button :class="currentView === 'home' ? 'text-primary' : 'text-ink-soft'" @click="currentView = 'home'" class="flex flex-col items-center justify-center p-2 min-w-[64px] transition-all">
+<span :style="currentView === 'home' ? 'font-variation-settings: \'FILL\' 1;' : ''" class="material-symbols-outlined">home</span>
+<span class="text-[10px] font-bold mt-0.5">Home</span>
+</button>
+<button :class="currentView === 'history' ? 'text-primary' : 'text-ink-soft'" @click="currentView = 'history'" class="flex flex-col items-center justify-center p-2 min-w-[64px] transition-all">
+<span :style="currentView === 'history' ? 'font-variation-settings: \'FILL\' 1;' : ''" class="material-symbols-outlined">history</span>
+<span class="text-[10px] font-bold mt-0.5">Riwayat</span>
+</button>
+<button :class="currentView === 'admin' ? 'text-primary' : 'text-ink-soft'" @click="currentView = 'admin'" class="flex flex-col items-center justify-center p-2 min-w-[64px] transition-all">
+<span :style="currentView === 'admin' ? 'font-variation-settings: \'FILL\' 1;' : ''" class="material-symbols-outlined">admin_panel_settings</span>
+<span class="text-[10px] font-bold mt-0.5">Admin</span>
+</button>
+</nav>
+<script>
+        function app() {
+            return {
+                currentView: 'home',
+                searchQuery: '',
+                selectedCategory: 'Semua',
+                activeDoctor: null,
+                bookingDate: null,
+                bookingTime: null,
+                complaint: '',
+                
+                ui: {
+                    showAccessibility: false,
+                },
+                accessibility: {
+                    largeText: false,
+                    highContrast: false
+                },
+
+                categories: ['Semua', 'Dokter Umum', 'Dokter Gigi', 'Spesialis Penyakit Dalam', 'Spesialis Anak'],
+                
+                doctors: [
+                    { id: 1, initials: 'RS', name: 'dr. Ratna Sari', specialty: 'Dokter Umum', location: 'Klinik Utama', duration: '15 mnt', cat: 'Dokter Umum' },
+                    { id: 2, initials: 'BM', name: 'drg. Budi Mulya', specialty: 'Dokter Gigi', location: 'Poli Gigi 2', duration: '30 mnt', cat: 'Dokter Gigi' },
+                    { id: 3, initials: 'AW', name: 'dr. Andi Wijaya, Sp.PD', specialty: 'Spesialis Penyakit Dalam', location: 'Gedung B Lt.1', duration: '20 mnt', cat: 'Spesialis Penyakit Dalam' },
+                    { id: 4, initials: 'SM', name: 'dr. Siska Melinda, Sp.A', specialty: 'Spesialis Anak', location: 'Poli Anak 1', duration: '25 mnt', cat: 'Spesialis Anak' },
+                ],
+
+                bookingDays: [
+                    { name: 'Sen', dayNum: '12', date: '2023-10-12' },
+                    { name: 'Sel', dayNum: '13', date: '2023-10-13' },
+                    { name: 'Rab', dayNum: '14', date: '2023-10-14' },
+                    { name: 'Kam', dayNum: '15', date: '2023-10-15' },
+                    { name: 'Jum', dayNum: '16', date: '2023-10-16' },
+                ],
+
+                timeSlots: ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '13:00', '13:30', '14:00'],
+
+                bookings: [],
+
+                get filteredDoctors() {
+                    return this.doctors.filter(d => {
+                        const matchesSearch = d.name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+                                              d.specialty.toLowerCase().includes(this.searchQuery.toLowerCase());
+                        const matchesCat = this.selectedCategory === 'Semua' || d.cat === this.selectedCategory;
+                        return matchesSearch && matchesCat;
+                    });
+                },
+
+                get sortedBookings() {
+                    return [...this.bookings].sort((a, b) => b.id - a.id);
+                },
+
+                openDoctorDetail(doctor) {
+                    this.activeDoctor = doctor;
+                    this.currentView = 'detail';
+                    this.bookingDate = null;
+                    this.bookingTime = null;
+                    this.complaint = '';
+                },
+
+                confirmBooking() {
+                    const newBooking = {
+                        id: Date.now(),
+                        doctorName: this.activeDoctor.name,
+                        specialty: this.activeDoctor.specialty,
+                        date: this.bookingDate,
+                        time: this.bookingTime,
+                        status: 'Menunggu',
+                        queueNum: 'A-' + (this.bookings.length + 101),
+                        complaint: this.complaint,
+                        patientName: 'User Klinikku'
+                    };
+                    
+                    this.bookings.push(newBooking);
+                    this.currentView = 'history';
+                },
+
+                updateStatus(id, newStatus) {
+                    const idx = this.bookings.findIndex(b => b.id === id);
+                    if (idx !== -1) {
+                        this.bookings[idx].status = newStatus;
+                    }
+                }
+            }
+        }
+    </script>
+</body></html>
